@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Income-tax Jurisdiction Map Simulator - ITA 2025 and ITA 1961</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11110f;
+      --surface: #1b1b18;
+      --surface-2: #24231f;
+      --surface-3: #2c2b26;
+      --line: #3e3b34;
+      --line-strong: #5d5648;
+      --text: #f4f1e8;
+      --muted: #c2bcad;
+      --dim: #8f897a;
+      --accent: #58c9b9;
+      --accent-2: #f4b860;
+      --accent-3: #d96c6c;
+      --accent-4: #96c572;
+      --ink: #0f1413;
+      --ok-bg: rgba(88, 201, 185, 0.12);
+      --warn-bg: rgba(244, 184, 96, 0.14);
+      --danger-bg: rgba(217, 108, 108, 0.13);
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+      --radius: 8px;
+      --max: 1240px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(88, 201, 185, 0.06), transparent 260px),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 17, 15, 0.92);
+    }
+
+    .header-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 24px 18px 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .title-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(1.55rem, 3vw, 2.55rem);
+      letter-spacing: 0;
+      line-height: 1.08;
+    }
+
+    h2 {
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      margin-bottom: 6px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 1rem;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+    }
+
+    .lede {
+      color: var(--muted);
+      max-width: 980px;
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 5px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .pill strong {
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .pill.good {
+      border-color: rgba(88, 201, 185, 0.48);
+      background: var(--ok-bg);
+      color: #baf2e9;
+    }
+
+    .pill.warn {
+      border-color: rgba(244, 184, 96, 0.5);
+      background: var(--warn-bg);
+      color: #ffe1aa;
+    }
+
+    .pill.danger {
+      border-color: rgba(217, 108, 108, 0.5);
+      background: var(--danger-bg);
+      color: #ffbaba;
+    }
+
+    .tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(17, 17, 15, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .tabs {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      min-height: 54px;
+      padding: 0 14px;
+      color: var(--muted);
+      cursor: pointer;
+      flex: 0 0 auto;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .tab-btn:hover,
+    .tab-btn:focus-visible {
+      color: var(--text);
+      outline: none;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 22px 18px 42px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: lift 180ms ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes lift {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .band {
+      border: 1px solid var(--line);
+      background: rgba(36, 35, 31, 0.76);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 18px;
+    }
+
+    .band.warn {
+      border-color: rgba(244, 184, 96, 0.5);
+      background: var(--warn-bg);
+    }
+
+    .band p:last-child {
+      margin-bottom: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.8fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .surface {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .surface-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .surface-header h3 {
+      margin: 0;
+    }
+
+    .surface-body {
+      padding: 16px;
+    }
+
+    .pyramid {
+      display: grid;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .tier {
+      display: grid;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .tier[data-count="1"] {
+      grid-template-columns: minmax(260px, 430px);
+    }
+
+    .tier[data-count="2"] {
+      grid-template-columns: repeat(2, minmax(240px, 360px));
+    }
+
+    .tier[data-count="3"],
+    .tier[data-count="4"] {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .node-btn,
+    .card-btn,
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .node-btn {
+      min-height: 116px;
+      padding: 13px;
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+
+    .node-btn:hover,
+    .node-btn:focus-visible,
+    .card-btn:hover,
+    .card-btn:focus-visible,
+    .scenario-btn:hover,
+    .scenario-btn:focus-visible {
+      outline: none;
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+
+    .node-btn.active,
+    .card-btn.active,
+    .scenario-btn.active {
+      border-color: var(--accent);
+      background: rgba(88, 201, 185, 0.12);
+    }
+
+    .node-title {
+      font-weight: 820;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .node-meta,
+    .small {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 12px;
+    }
+
+    .card-btn,
+    .scenario-btn {
+      min-height: 168px;
+      padding: 15px;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 820;
+      line-height: 1.2;
+    }
+
+    .card-kicker {
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .detail-panel {
+      position: sticky;
+      top: 74px;
+    }
+
+    .detail-panel h3 {
+      font-size: 1.16rem;
+    }
+
+    .detail-block {
+      border-top: 1px solid var(--line);
+      padding-top: 13px;
+      margin-top: 13px;
+    }
+
+    .detail-block:first-child {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 0;
+    }
+
+    .ref-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.18);
+      padding: 10px;
+      min-height: 74px;
+    }
+
+    .ref-label {
+      color: var(--dim);
+      font-size: 0.76rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      letter-spacing: 0;
+    }
+
+    .ref-value {
+      color: var(--text);
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.78rem;
+      font-weight: 740;
+    }
+
+    .chip.verify {
+      border-color: rgba(244, 184, 96, 0.58);
+      background: var(--warn-bg);
+      color: #ffe1aa;
+    }
+
+    .chip.old {
+      border-color: rgba(150, 197, 114, 0.54);
+      color: #d7f2c3;
+      background: rgba(150, 197, 114, 0.1);
+    }
+
+    .chip.new {
+      border-color: rgba(88, 201, 185, 0.54);
+      color: #c7f5ee;
+      background: rgba(88, 201, 185, 0.1);
+    }
+
+    .flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow-step {
+      border-left: 4px solid var(--accent);
+      background: rgba(255, 255, 255, 0.035);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .flow-step strong {
+      color: var(--text);
+    }
+
+    .wizard-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(340px, 1.05fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .wizard-stage {
+      padding: 17px;
+      min-height: 360px;
+    }
+
+    .wizard-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .option-btn {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      min-height: 54px;
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+    }
+
+    .option-btn:hover,
+    .option-btn:focus-visible {
+      border-color: var(--accent);
+      background: var(--surface-3);
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .option-btn span:first-child {
+      font-weight: 780;
+    }
+
+    .option-btn span:last-child {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .answer-trail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 0;
+    }
+
+    .plain-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius);
+      min-height: 38px;
+      padding: 7px 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .plain-btn:hover,
+    .plain-btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .primary-btn {
+      border-color: rgba(88, 201, 185, 0.7);
+      background: var(--ok-bg);
+      color: #d5faf5;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 750;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius);
+      min-height: 42px;
+      padding: 8px 10px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .table-tools {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .search-box {
+      max-width: 440px;
+      min-width: min(100%, 280px);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      background: rgba(88, 201, 185, 0.08);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    a {
+      color: #9ee9df;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .split,
+      .wizard-layout,
+      .calculator {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-panel {
+        position: static;
+      }
+
+      .tier[data-count="2"],
+      .tier[data-count="3"],
+      .tier[data-count="4"] {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner,
+      main,
+      .tabs {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tab-btn {
+        min-height: 48px;
+        padding: 0 11px;
+        font-size: 0.88rem;
+      }
+
+      .surface-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-inner">
+        <div class="title-row">
+          <h1>Income-tax jurisdiction map simulator</h1>
+          <p class="lede">A transition-period study tool for Indian income-tax jurisdiction, keeping ITA 2025 and ITA 1961 side by side on every result.</p>
+        </div>
+        <div class="pill-row" aria-label="Core transition facts">
+          <span class="pill good"><strong>ITA 2025:</strong> Tax Year 2026-27 onward</span>
+          <span class="pill old"><strong>ITA 1961:</strong> FY 2025-26 and earlier</span>
+          <span class="pill warn"><strong>Verify:</strong> movable CBDT limits and pending notifications</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs-wrap">
+      <nav class="tabs" aria-label="Simulator sections">
+        <button class="tab-btn active" data-tab="hierarchy">Hierarchy</button>
+        <button class="tab-btn" data-tab="types">Jurisdiction types</button>
+        <button class="tab-btn" data-tab="wizard">Case wizard</button>
+        <button class="tab-btn" data-tab="transition">Act transition</button>
+        <button class="tab-btn" data-tab="crossborder">Cross-border</button>
+        <button class="tab-btn" data-tab="mapper">Dual mapper</button>
+        <button class="tab-btn" data-tab="sources">Sources</button>
+      </nav>
+    </div>
+
+    <main>
+      <section id="hierarchy" class="tab-panel active">
+        <div class="band warn">
+          <p><strong>Publication caution.</strong> The simulator distinguishes verified statutory cross-references from entries that should be checked against the bare Act, CBDT notifications, or current court rules before use in a memo, filing, or advice.</p>
+        </div>
+        <div class="split">
+          <div class="surface">
+            <div class="surface-header">
+              <h2>Authority hierarchy pyramid</h2>
+              <span class="pill">Administrative control</span>
+            </div>
+            <div class="surface-body">
+              <div id="pyramid" class="pyramid"></div>
+            </div>
+          </div>
+          <aside class="surface detail-panel" aria-live="polite">
+            <div class="surface-header">
+              <h3 id="authorityTitle">CBDT</h3>
+              <span id="authorityStatus" class="chip new">verified core map</span>
+            </div>
+            <div id="authorityDetail" class="surface-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="types" class="tab-panel">
+        <div class="split">
+          <div>
+            <h2>Jurisdiction-type explorer</h2>
+            <p class="muted">Each layer answers a different question: where, who, what function, what forum, and which Act.</p>
+            <div id="typeGrid" class="grid"></div>
+          </div>
+          <aside class="surface detail-panel" aria-live="polite">
+            <div class="surface-header">
+              <h3 id="typeTitle">Territorial jurisdiction</h3>
+              <span class="chip">jurisdiction layer</span>
+            </div>
+            <div id="typeDetail" class="surface-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="wizard" class="tab-panel">
+        <h2>Which authority has jurisdiction over my case?</h2>
+        <p class="muted">The wizard resolves to a likely authority or forum and shows both Act references. It keeps movable thresholds flagged.</p>
+        <div class="wizard-layout">
+          <div class="surface wizard-stage">
+            <div id="wizardTrail" class="answer-trail"></div>
+            <h3 id="wizardQuestion">Start</h3>
+            <p id="wizardPrompt" class="muted"></p>
+            <div id="wizardOptions" class="wizard-options"></div>
+            <div class="tool-row">
+              <button id="wizardBack" class="plain-btn" type="button">Back</button>
+              <button id="wizardReset" class="plain-btn primary-btn" type="button">Restart</button>
+            </div>
+          </div>
+          <aside class="surface" aria-live="polite">
+            <div class="surface-header">
+              <h3>Resolved route</h3>
+              <span id="wizardBadge" class="chip verify">awaiting inputs</span>
+            </div>
+            <div id="wizardResult" class="surface-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="transition" class="tab-panel">
+        <h2>Old Act / New Act transition engine</h2>
+        <div class="band">
+          <p>The controlling question is not the filing date alone. For income from a tax year beginning before 1 April 2026, ITA 1961 continues to govern the return and connected proceedings. For income from 1 April 2026 onward, ITA 2025 is the base law, subject to savings for old proceedings.</p>
+        </div>
+        <div class="surface">
+          <div class="surface-header">
+            <h3>Transition calculator</h3>
+            <span class="chip">date-driven rule</span>
+          </div>
+          <div class="surface-body">
+            <div class="calculator">
+              <label>
+                Income period begins
+                <input id="incomeStart" type="date" value="2025-04-01">
+              </label>
+              <label>
+                Proceeding initiated
+                <input id="proceedingDate" type="date" value="2026-07-31">
+              </label>
+              <label>
+                Proceeding posture
+                <select id="posture">
+                  <option value="return">Return or original assessment</option>
+                  <option value="pending">Pending pre-1 April 2026 matter</option>
+                  <option value="appeal">Appeal or penalty arising from old year</option>
+                  <option value="new">Fresh Tax Year 2026-27 matter</option>
+                </select>
+              </label>
+            </div>
+            <div id="transitionResult" class="band" style="margin-top: 14px;"></div>
+          </div>
+        </div>
+        <div class="surface" style="margin-top: 18px;">
+          <div class="surface-header">
+            <h3>Transition checkpoints</h3>
+            <span class="chip old">always show both Acts</span>
+          </div>
+          <div class="surface-body">
+            <div class="flow">
+              <div class="flow-step"><strong>FY 2025-26 / AY 2026-27 return:</strong> governed by ITA 1961 even if the return is filed in July 2026.</div>
+              <div class="flow-step"><strong>Pending reassessment, appeal, penalty, or recovery from an old year:</strong> continue under ITA 1961 provisions unless a specific savings rule says otherwise.</div>
+              <div class="flow-step"><strong>Tax Year 2026-27 income:</strong> use ITA 2025 section numbers, while keeping the old map visible for students and transition research.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="crossborder" class="tab-panel">
+        <div class="split">
+          <div>
+            <h2>Cross-border and transfer-pricing module</h2>
+            <p class="muted">Scenario cards route source-based, treaty, residency, SEP, DRP, and TPO questions to the relevant authority path.</p>
+            <div id="scenarioGrid" class="grid"></div>
+          </div>
+          <aside class="surface detail-panel" aria-live="polite">
+            <div class="surface-header">
+              <h3 id="scenarioTitle">Permanent establishment</h3>
+              <span class="chip">scenario result</span>
+            </div>
+            <div id="scenarioDetail" class="surface-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="mapper" class="tab-panel">
+        <h2>Dual-section mapper</h2>
+        <p class="muted">Search by section number, forum, function, or keyword. Rows marked verify should be checked in the bare Act or current notification before publication.</p>
+        <div class="table-tools">
+          <label class="search-box">
+            Search map
+            <input id="mapperSearch" type="search" placeholder="Example: 241, 144C, TPO, faceless, appeal">
+          </label>
+          <div id="categoryFilters" class="chips"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>ITA 2025</th>
+                <th>ITA 1961</th>
+                <th>Jurisdiction use</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="mapperBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sources" class="tab-panel">
+        <h2>Sources and verification ledger</h2>
+        <div class="band warn">
+          <p><strong>Verification rule used in this build.</strong> Core new-Act numbers for tax administration, transfer pricing, DRP, appeal framework, faceless schemes, and repeal/savings were checked against the Income-tax Bill text published by PRS and the official Income Tax Department transition pages. Items that depend on notifications, current allocations, or local orders are flagged in the interface.</p>
+        </div>
+        <div class="surface">
+          <div class="surface-header">
+            <h3>Primary and traceable sources</h3>
+            <span class="chip">open before publication</span>
+          </div>
+          <div class="surface-body">
+            <ol class="source-list">
+              <li>Income Tax Department, official Acts landing page and utility for checking ITA 1961 provisions vis-a-vis ITA 2025.</li>
+              <li>Income Tax Department, updated FAQs on interplay and transitions between the old and new Acts.</li>
+              <li>PRS India, Bill as passed by Lok Sabha: Income-tax (No. 2) Bill, 2025, used here as a traceable clause-list source for ITA 2025 section mapping.</li>
+              <li>ITA 1961 legacy references for authorities, jurisdiction, search, survey, DRP, appeal, recovery, and transfer pricing are shown as study cross-references and should be checked against the current consolidated bare Act text for litigation use.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="surface" style="margin-top: 18px;">
+          <div class="surface-header">
+            <h3>Items intentionally flagged</h3>
+            <span class="chip verify">verify before publishing</span>
+          </div>
+          <div class="surface-body">
+            <div class="flow">
+              <div class="flow-step"><strong>ITO vs ACIT/DCIT pecuniary limits:</strong> last widely cited CBDT Instruction No. 1/2011 figures are study examples only. Confirm no superseding instruction applies.</div>
+              <div class="flow-step"><strong>ITAT single-member bench limit:</strong> statutory old-Act reference is s.255; the current monetary limit should be verified from the latest statute and tribunal practice.</div>
+              <div class="flow-step"><strong>Faceless carve-outs:</strong> search, central, international tax, and serious-fraud exclusions depend on the current faceless scheme notifications and case allocation orders.</div>
+              <div class="flow-step"><strong>Settlement / Interim Board and BAR:</strong> use the forum pathway as a study map, then check the active transitional rules and eligibility restrictions before relying on it.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const refs = {
+      authorities: [
+        { id: "cbdt", tier: 1, title: "CBDT", meta: "Board-level control", status: "verified core map", act2025: "ss.236, 237, 239", act1961: "ss.116, 117, 119", role: "Apex administrative authority. It appoints, controls, and issues binding administrative instructions through the statutory hierarchy.", control: "Controls subordinate income-tax authorities through statutory and administrative instructions.", example: "A CBDT instruction may allocate cases by returned-income limits or centralize a class of cases.", notes: ["Taxpayer's Charter appears separately in ITA 2025 s.240 with no direct 1961 ancestor."] },
+        { id: "pccit", tier: 2, title: "Pr.CCIT / CCIT", meta: "Regional apex", status: "verified core map", act2025: "ss.236, 238, 241", act1961: "ss.116, 118, 120", role: "Regional administrative head over charges, commissioners, and ranges.", control: "Exercises control over authorities placed below the regional charge.", example: "A territorial region may be divided into principal commissionerates and ranges under jurisdiction orders.", notes: ["Actual territorial orders are administrative orders, not section text alone."] },
+        { id: "dg", tier: 2, title: "Pr.DGIT / DGIT", meta: "Investigation and specialized directorates", status: "verified core map", act2025: "ss.236, 247, 248", act1961: "ss.116, 132, 132A", role: "Heads investigation and specialized directorates, especially search, intelligence, and systems functions.", control: "Coordinates search authorization and investigation-side functions through authorized officers.", example: "Search authorization can move the case path away from ordinary faceless assessment into a Central Circle.", notes: ["Search assessment numbers under ITA 2025 should be checked against Chapter XXI provisions before publication."] },
+        { id: "pcit", tier: 3, title: "Pr.CIT / CIT", meta: "Charge head", status: "verified core map", act2025: "ss.236, 238, 241, 243", act1961: "ss.116, 118, 120, 127", role: "Heads a charge and supervises assessing officers and ranges.", control: "Can control subordinate authorities and participate in case transfer or approval pathways.", example: "A PAN may be transferred from one charge to another by a transfer order where statutory conditions are met.", notes: ["Transfer orders must respect the hearing and reasoned-order requirements where applicable."] },
+        { id: "citappeals", tier: 3, title: "JCIT(A) / CIT(A)", meta: "First appellate layer", status: "verified in Bill text", act2025: "ss.356-360", act1961: "ss.246A, 250, 251", role: "First appellate forum for specified orders. ITA 2025 splits appealable orders before Joint Commissioner (Appeals) and Commissioner (Appeals).", control: "Appellate authority is not a subordinate AO in the assessment hierarchy.", example: "An assessee challenging an assessment order usually starts at JCIT(A) or CIT(A), often through the faceless appeal platform.", notes: ["Forum allocation can depend on order type, income quantum, and current board notifications."] },
+        { id: "jc", tier: 4, title: "Addl.CIT / Joint CIT", meta: "Range head and approval layer", status: "verified core map", act2025: "ss.236, 238, 241", act1961: "ss.116, 118, 120", role: "Range-level authority above ACIT/DCIT and ITOs; may issue directions and grant approvals where a provision requires it.", control: "Controls assessing officers within the assigned range.", example: "For transfer-pricing reference, old s.92CA required prior approval of the Principal Commissioner or Commissioner; ITA 2025 s.166 should be checked for the current approval wording.", notes: ["Some powers are provision-specific, not automatic from hierarchy alone."] },
+        { id: "acdc", tier: 5, title: "DCIT / ACIT", meta: "Assessing Officer tier", status: "verified core map", act2025: "ss.236, 241, 242", act1961: "ss.116, 120, 124", role: "Assessing Officer for cases assigned above ITO pecuniary limits or assigned by class, territory, or function.", control: "Works under range and charge supervision.", example: "A corporate case above the current CBDT monetary limit may be handled at DCIT/ACIT level.", notes: ["Pecuniary examples use CBDT Instruction No. 1/2011 only as a checkable baseline."] },
+        { id: "ito", tier: 5, title: "Income-tax Officer", meta: "Assessing Officer tier", status: "verified core map", act2025: "ss.236, 241, 242", act1961: "ss.116, 120, 124", role: "Assessing Officer for ward-level or lower pecuniary jurisdiction cases.", control: "Works under a Joint/Addl. CIT range and Pr.CIT/CIT charge.", example: "A non-corporate taxpayer below the applicable CBDT returned-income limit may be assigned to an ITO ward.", notes: ["PAN-jurisdiction lookup tells the taxpayer the named ITO or circle, but faceless assessment can displace the named officer for assessment work."] },
+        { id: "tpo", tier: 5, title: "Transfer Pricing Officer", meta: "TP functional authority", status: "partly verify", act2025: "s.166 - verify wording", act1961: "s.92CA", role: "Examines arm's length price questions referred by the AO in international transaction or specified domestic transaction cases.", control: "Functional specialist; the AO uses the TPO determination in the assessment route.", example: "A foreign affiliate transaction can be referred to the TPO after the required approval layer.", notes: ["ITA 2025 s.166 is treated as likely successor to s.92CA in this build; verify from bare Act text before publication."] },
+        { id: "tro", tier: 6, title: "Tax Recovery Officer", meta: "Recovery authority", status: "verify current new-Act location", act2025: "Recovery chapter - verify", act1961: "s.2(44), Second Schedule", role: "Executes tax recovery certificates and proceeds against defaulter assets within territorial reach.", control: "Recovery-side authority distinct from the assessment function.", example: "Once demand becomes recoverable, the TRO may attach and sell assets according to recovery procedure.", notes: ["The territorial reach follows recovery rules and certificate routing, not only the AO's ward."] },
+        { id: "inspector", tier: 6, title: "Inspector of Income-tax", meta: "Field support", status: "verified core map", act2025: "s.236", act1961: "s.116", role: "Subordinate field authority supporting inquiry, service, verification, survey, and administrative tasks.", control: "Acts under superior officers and statutory authorization.", example: "May support field verification or survey activity when properly authorized.", notes: ["Inspectors are part of the authority list but generally do not independently decide assessment jurisdiction."] }
+      ],
+      types: [
+        { id: "territorial", category: "Where", title: "Territorial jurisdiction", summary: "Geographic area assigned to an AO: region, city, range, circle, ward, or charge.", act2025: "ss.241, 242, 243", act1961: "ss.120, 124, 127", plain: "Territorial jurisdiction asks which officer has authority over the taxpayer's area or place of business. It can be altered by a valid transfer order.", example: "A trader with principal business in Mumbai is ordinarily mapped to a Mumbai ward or circle unless the case is centralized or transferred.", flags: ["Objection to AO jurisdiction must be raised within the statutory time window; late objections are usually barred.", "High Court situs in appeals is a separate appellate-jurisdiction question and should be checked against current case law."] },
+        { id: "pecuniary", category: "Who", title: "Pecuniary jurisdiction", summary: "Returned-income threshold decides ITO vs ACIT/DCIT level.", act2025: "ss.241, 242 plus CBDT instruction", act1961: "ss.120, 124 plus CBDT Instruction No. 1/2011 - verify current status", plain: "Pecuniary jurisdiction asks whether the case belongs to an ITO or to ACIT/DCIT because of the income amount.", example: "Study example only: last widely cited Instruction No. 1/2011 uses lower limits for ITO handling and above-limit assignment to ACIT/DCIT. Confirm current figures before relying on them.", flags: ["Movable limit. Verify whether Instruction No. 1/2011 has been superseded.", "Corporate and non-corporate limits may differ, and local charge orders matter."] },
+        { id: "subject", category: "What", title: "Subject-matter / class jurisdiction", summary: "Corporate, non-corporate, TDS, exemption, international tax, and central charges.", act2025: "ss.241, 242; special chapters by function", act1961: "ss.120, 124 and special provisions", plain: "Subject-matter jurisdiction pulls a case into a specialized charge because of taxpayer class or issue type.", example: "A charitable trust may be routed to an exemption charge; a foreign company may be routed to International Taxation; a post-search case may be centralized.", flags: ["Actual allocation is usually in jurisdiction orders and internal charge structures.", "Faceless schemes do not erase subject-matter carve-outs."] },
+        { id: "person", category: "Who", title: "PAN-linked person jurisdiction", summary: "Named jurisdictional AO attached to the taxpayer's PAN.", act2025: "s.242", act1961: "s.124", plain: "Person-specific jurisdiction identifies the taxpayer's named AO. It matters for notices, legacy proceedings, non-faceless work, rectification, recovery, and objections.", example: "A student can look up a PAN's jurisdictional AO, then ask whether a faceless process has displaced that officer for the particular function.", flags: ["A taxpayer should object to wrong jurisdiction promptly after receiving a notice.", "PAN lookup is administrative evidence, not the whole law."] },
+        { id: "functional", category: "Function", title: "Functional jurisdiction", summary: "Assessment, appeal, recovery, search, survey, TDS, international tax, and TP are separate silos.", act2025: "Tax administration and special chapters", act1961: "ss.116 onward plus function-specific chapters", plain: "The same taxpayer can have different authorities for different functions: AO for assessment, TPO for ALP, CIT(A) for appeal, TRO for recovery.", example: "A TP case can involve the jurisdictional AO, a TPO, DRP, CIT(A), and eventually ITAT, each with a different jurisdictional test.", flags: ["A correct result depends on the function first, not only the taxpayer's address."] },
+        { id: "faceless", category: "Mode", title: "Faceless jurisdiction", summary: "Dynamic team-based allocation displaces the named territorial AO for notified functions.", act2025: "ss.245, 532", act1961: "s.130, s.144B and related faceless scheme provisions", plain: "Faceless jurisdiction means assessment, appeal, penalty, revision, inquiry, valuation, or recovery can be handled through notified electronic schemes rather than a named local officer.", example: "Ordinary scrutiny may be handled by NFAC units, while the PAN AO remains relevant for residual functions and demand follow-up.", flags: ["Search cases, central charges, international tax cases, and serious-fraud categories may be carved out. Verify current scheme notifications.", "Faceless appeal is common at first appeal, but forum identity remains JCIT(A) or CIT(A)."] },
+        { id: "crosssource", category: "Source", title: "Cross-border / source jurisdiction", summary: "India taxes certain income because it is deemed to accrue or arise in India.", act2025: "s.9 and Schedule I", act1961: "s.9", plain: "Source jurisdiction asks whether India has a taxing hook even if the taxpayer is non-resident.", example: "A non-resident earning royalty from India, having a PE in India, or meeting SEP thresholds may fall within Indian tax jurisdiction.", flags: ["Treaty protection can override or narrow domestic law; check DTAA Article 5 and business-profits articles.", "SEP thresholds are notification-driven and should be verified."] },
+        { id: "tp", category: "Function", title: "Transfer-pricing jurisdiction", summary: "AO reference to TPO for arm's length price analysis.", act2025: "ss.161-173; s.166 for TPO reference - verify wording", act1961: "ss.92-92F; s.92CA", plain: "TP jurisdiction starts when an international transaction or specified domestic transaction requires ALP testing and the AO refers the matter to the TPO with the required approval.", example: "Indian subsidiary buys services from its foreign AE. AO can route ALP questions to TPO, and eligible assessees can receive a draft order followed by DRP route.", flags: ["Verify s.166 wording and approval layer against bare Act text.", "DRP path applies to eligible assessees, mainly international/TP cases."] },
+        { id: "appellate", category: "Forum", title: "Appellate jurisdiction ladder", summary: "JCIT(A)/CIT(A) -> ITAT -> High Court -> Supreme Court.", act2025: "ss.356-367 and related appeal provisions", act1961: "ss.246A, 250, 253, 254, 260A, 261", plain: "Appellate jurisdiction asks which forum can hear the dispute and why. The ladder changes from fact-and-law appeals to substantial-question-of-law appeals.", example: "A scrutiny assessment order first goes to JCIT(A) or CIT(A), then ITAT, then High Court if a substantial question of law arises, and finally Supreme Court by appeal or special leave.", flags: ["ITAT single-member monetary limits and bench allocation should be verified from current statute and tribunal practice.", "High Court territorial jurisdiction is case-law-sensitive."] },
+        { id: "parallel", category: "Forum", title: "Parallel and alternative fora", summary: "DRP, Settlement / Interim Board, and Board for Advance Rulings.", act2025: "DRP s.275; settlement/BAR provisions - verify", act1961: "s.144C, Chapter XIX-A, Chapter XIX-B ss.245N onward", plain: "Some cases bypass ordinary first appeal or seek certainty through specialized fora.", example: "An eligible assessee receiving a draft order with TP adjustment may go to DRP instead of immediately filing a first appeal.", flags: ["Settlement framework has been heavily amended and transitional. Verify current eligibility.", "Advance ruling forum and BAR procedure require current-rule verification."] },
+        { id: "search", category: "Carve-out", title: "Search and seizure jurisdiction", summary: "Search authorization, Central Circle transfer, and search-case assessment regime.", act2025: "ss.247, 248, 250; search assessment provisions around s.525 - verify details", act1961: "ss.132, 132A, 132B, 153A, 153B, 153C", plain: "Search cases typically leave ordinary territorial/faceless routing and move into investigation and Central Circle assessment structures.", example: "After a valid search, related persons and years can be assessed under the search-case regime, often by Central Circle officers.", flags: ["Authorisation level, searched-person vs other-person mechanics, and limitation periods require precise bare Act checking."] },
+        { id: "recovery", category: "Function", title: "Recovery jurisdiction", summary: "TRO territorial reach over defaulter assets.", act2025: "Recovery provisions - verify", act1961: "s.2(44), Second Schedule", plain: "Recovery jurisdiction begins after enforceable demand. The TRO executes the recovery certificate against assets and garnishees.", example: "If a taxpayer has property in another district, recovery may involve certificate routing and the TRO with territorial reach over the asset.", flags: ["Recovery procedure is highly procedural; verify certificates, stays, and territorial handoff."] },
+        { id: "transition", category: "Timing", title: "Old Act / New Act transition", summary: "The Act question is itself a jurisdiction question.", act2025: "s.536 repeal and savings", act1961: "continues for tax years beginning before 1 April 2026", plain: "The relevant Act depends on the income year and proceeding history, not simply the calendar date of filing or hearing.", example: "The July 2026 return for FY 2025-26 / AY 2026-27 remains an ITA 1961 matter; Tax Year 2026-27 income is an ITA 2025 matter.", flags: ["Savings provisions preserve old-year proceedings; always label both Act numbers during transition."] }
+      ],
+      map: [
+        { topic: "Income-tax authorities", cat: "Tax administration", act2025: "s.236", act1961: "s.116", use: "Lists the statutory hierarchy of income-tax authorities.", status: "verified core map" },
+        { topic: "Appointment of authorities", cat: "Tax administration", act2025: "s.237", act1961: "s.117", use: "Authorizes appointment of authorities.", status: "verified core map" },
+        { topic: "Control of authorities", cat: "Tax administration", act2025: "s.238", act1961: "s.118", use: "Explains who controls whom in the hierarchy.", status: "verified core map" },
+        { topic: "CBDT instructions", cat: "Tax administration", act2025: "s.239", act1961: "s.119", use: "Binding administrative instructions and monetary-limit directions.", status: "verified core map; current instruction limits verify" },
+        { topic: "Taxpayer's Charter", cat: "Tax administration", act2025: "s.240", act1961: "No direct ancestor", use: "Charter-based taxpayer rights framing.", status: "verified as new feature" },
+        { topic: "Jurisdiction of income-tax authorities", cat: "Tax administration", act2025: "s.241", act1961: "s.120", use: "Territorial, class, person, income, and case jurisdiction orders.", status: "verified core map" },
+        { topic: "Jurisdiction of Assessing Officers", cat: "Tax administration", act2025: "s.242", act1961: "s.124", use: "AO jurisdiction and objection timing.", status: "verified core map" },
+        { topic: "Transfer of cases", cat: "Tax administration", act2025: "s.243", act1961: "s.127", use: "Moves a case from one officer or charge to another.", status: "verified core map" },
+        { topic: "Change of incumbent", cat: "Tax administration", act2025: "s.244", act1961: "s.129", use: "Proceeding continues when office-holder changes.", status: "verified core map" },
+        { topic: "Faceless jurisdiction", cat: "Faceless", act2025: "s.245", act1961: "s.130", use: "Faceless jurisdiction within tax administration chapter.", status: "verified core map" },
+        { topic: "Faceless schemes", cat: "Faceless", act2025: "s.532", act1961: "s.144B and related provisions", use: "Centralized power to frame faceless assessment, appeal, penalty, revision, inquiry, valuation, recovery, and other schemes.", status: "verified in Bill text" },
+        { topic: "Discovery and evidence powers", cat: "Powers", act2025: "s.246", act1961: "s.131", use: "Inquiry powers like civil court powers.", status: "verified core map" },
+        { topic: "Search and seizure", cat: "Powers", act2025: "s.247", act1961: "s.132", use: "Authorisation and conduct of search.", status: "verified core map" },
+        { topic: "Requisition", cat: "Powers", act2025: "s.248", act1961: "s.132A", use: "Requisition books, assets, or material from another authority.", status: "verified core map" },
+        { topic: "Application of seized assets", cat: "Powers", act2025: "s.250", act1961: "s.132B", use: "Application or release of seized/requisitioned assets.", status: "verified core map" },
+        { topic: "Call for information", cat: "Powers", act2025: "s.252", act1961: "s.133", use: "Information-gathering power.", status: "verified core map" },
+        { topic: "Survey", cat: "Powers", act2025: "s.253", act1961: "s.133A", use: "Survey jurisdiction and field power.", status: "verified core map" },
+        { topic: "Income deemed to accrue or arise in India", cat: "Cross-border", act2025: "s.9 read with Schedule I", act1961: "s.9", use: "Source-based taxing jurisdiction over non-residents.", status: "verified same number per new Act map" },
+        { topic: "TP chapter scope", cat: "Transfer pricing", act2025: "ss.161-173", act1961: "ss.92-92F", use: "Special provisions relating to avoidance of tax through ALP rules.", status: "verified chapter map" },
+        { topic: "Associated enterprise", cat: "Transfer pricing", act2025: "s.162", act1961: "s.92A", use: "Determines whether parties are associated enterprises.", status: "verified map" },
+        { topic: "International transaction", cat: "Transfer pricing", act2025: "s.163", act1961: "s.92B", use: "Defines transaction class for TP jurisdiction.", status: "verified map" },
+        { topic: "ALP computation methods", cat: "Transfer pricing", act2025: "s.165", act1961: "s.92C", use: "Methods for arm's length price.", status: "verified map" },
+        { topic: "TPO reference", cat: "Transfer pricing", act2025: "s.166", act1961: "s.92CA", use: "AO reference to Transfer Pricing Officer.", status: "verify wording and approval layer" },
+        { topic: "Safe harbour", cat: "Transfer pricing", act2025: "s.167", act1961: "s.92CB", use: "Safe harbour rules.", status: "verified map" },
+        { topic: "Advance pricing agreement", cat: "Transfer pricing", act2025: "ss.168-169", act1961: "ss.92CC-92CD", use: "APA authority and effect.", status: "verified map" },
+        { topic: "Secondary adjustment", cat: "Transfer pricing", act2025: "s.170", act1961: "s.92CE", use: "Secondary adjustment consequences.", status: "verified map" },
+        { topic: "TP documentation", cat: "Transfer pricing", act2025: "s.171", act1961: "s.92D", use: "Maintenance and furnishing of information/documents.", status: "verified map" },
+        { topic: "Accountant report", cat: "Transfer pricing", act2025: "s.172", act1961: "s.92E", use: "Report in prescribed form for international/specified domestic transactions.", status: "verified map; form number verify" },
+        { topic: "TP definitions", cat: "Transfer pricing", act2025: "s.173", act1961: "s.92F", use: "Definitions for TP chapter.", status: "verified map" },
+        { topic: "Dispute Resolution Panel", cat: "Appeals and fora", act2025: "s.275", act1961: "s.144C", use: "Eligible assessee route for draft assessment orders in international/TP cases.", status: "verified in Bill text" },
+        { topic: "JCIT(A) appealable orders", cat: "Appeals and fora", act2025: "s.356", act1961: "s.246A and notifications", use: "Appeals before Joint Commissioner (Appeals).", status: "verified in Bill text; forum allocation verify" },
+        { topic: "CIT(A) appealable orders", cat: "Appeals and fora", act2025: "s.357", act1961: "s.246A", use: "Appeals before Commissioner (Appeals).", status: "verified in Bill text" },
+        { topic: "First appeal procedure and powers", cat: "Appeals and fora", act2025: "ss.358-360", act1961: "ss.249-251", use: "Time, form, hearing, and appellate powers.", status: "verified in Bill text" },
+        { topic: "ITAT", cat: "Appeals and fora", act2025: "ss.361-367", act1961: "ss.252-255", use: "Tribunal constitution, appeal, procedure, and orders.", status: "verified in Bill text; bench limit verify" },
+        { topic: "High Court appeal", cat: "Appeals and fora", act2025: "High Court provisions - verify exact sections", act1961: "s.260A", use: "Appeal on substantial question of law.", status: "verify new exact section before publication" },
+        { topic: "Supreme Court appeal", cat: "Appeals and fora", act2025: "Supreme Court provisions - verify exact sections", act1961: "s.261", use: "Appeal to Supreme Court and special leave route.", status: "verify new exact section before publication" },
+        { topic: "Search-case assessment", cat: "Search", act2025: "s.525 area - verify exact sub-provisions", act1961: "ss.153A, 153B, 153C", use: "Assessment of search or requisition cases.", status: "partly verified from Bill text; exact mapping verify" },
+        { topic: "Tax Recovery Officer", cat: "Recovery", act2025: "Recovery provisions - verify", act1961: "s.2(44), Second Schedule", use: "Recovery certificate and attachment/sale procedure.", status: "verify new exact section" },
+        { topic: "Repeal and savings", cat: "Transition", act2025: "s.536", act1961: "repealed for new tax years, saved for old years/proceedings", use: "Determines old Act vs new Act jurisdiction.", status: "verified in Bill text and official FAQ" }
+      ],
+      scenarios: [
+        { id: "pe", title: "Permanent establishment", kicker: "DTAA Article 5", summary: "A foreign enterprise may be taxable in India if treaty PE exists and profits are attributable to it.", act2025: "s.9 read with Schedule I; treaty override as applicable", act1961: "s.9; DTAA Article 5", result: "International Taxation AO first examines domestic source rule, treaty residence, PE existence, attribution, and whether faceless routing is carved out.", flow: ["Identify non-resident and treaty country.", "Apply domestic source rule under s.9.", "Apply DTAA Article 5 PE test if treaty applies.", "Route to International Taxation charge; TP may be triggered for associated-enterprise dealings."], flags: ["Treaty text controls PE detail. Verify MLI and specific DTAA wording."] },
+        { id: "poem", title: "Place of effective management", kicker: "Corporate residency", summary: "A foreign company can become Indian resident if key management and commercial decisions are made in India.", act2025: "Residency provisions - verify exact new section", act1961: "s.6(3) and POEM guidance", result: "Jurisdiction turns from source-only to residence-based assessment if POEM makes the company resident in India.", flow: ["Locate board and senior management decision-making.", "Check active business outside India guidance.", "Assign to appropriate corporate/international tax charge.", "Assess worldwide income if residency is established."], flags: ["POEM guidance and CBDT circulars must be checked for current thresholds and examples."] },
+        { id: "sep", title: "Significant economic presence", kicker: "Digital source rule", summary: "Digital business with no physical presence can still trigger Indian source jurisdiction if SEP thresholds are met.", act2025: "s.9 read with Schedule I and notifications - verify thresholds", act1961: "s.9(1)(i) explanations and notifications", result: "International Taxation charge assesses whether digital activity, users, revenue, and treaty protection create a taxable nexus.", flow: ["Identify non-resident digital supplies or user interaction.", "Check notified SEP monetary and user thresholds.", "Apply treaty protection; many older treaties still require PE.", "Route to international tax AO; TP may apply to Indian affiliate dealings."], flags: ["Thresholds are notification-driven; verify before using any number."] },
+        { id: "tpo", title: "TPO reference", kicker: "Transfer pricing", summary: "AO refers ALP questions to a Transfer Pricing Officer with required approval.", act2025: "s.166 - verify wording; ss.161-173", act1961: "s.92CA; ss.92-92F", result: "The AO retains assessment jurisdiction; the TPO handles ALP determination. Eligible assessees may then use the draft-order and DRP route.", flow: ["AO detects international/specified domestic transaction.", "Required approval layer is obtained.", "TPO determines ALP.", "AO incorporates result; draft order may go to DRP for eligible assessee."], flags: ["ITA 2025 s.166 wording and approval authority should be confirmed from bare Act text."] },
+        { id: "drp", title: "Dispute Resolution Panel", kicker: "Draft-order forum", summary: "Eligible assessee can object to draft assessment order before a panel instead of first appeal.", act2025: "s.275", act1961: "s.144C", result: "DRP has jurisdiction for eligible assessees, commonly foreign companies and TP-adjustment cases, when a draft order is issued.", flow: ["AO issues draft order.", "Eligible assessee files objections within the prescribed time.", "DRP issues directions.", "AO passes final order in conformity with directions."], flags: ["Eligibility and deadlines are strict; verify current rules."] },
+        { id: "bar", title: "Board for Advance Rulings", kicker: "Certainty forum", summary: "Advance ruling route for specified applicants and transactions.", act2025: "BAR provisions - verify exact new mapping", act1961: "Chapter XIX-B, ss.245N onward", result: "Jurisdiction depends on applicant class, transaction status, pending-proceeding bar, and whether the question is eligible.", flow: ["Check applicant eligibility.", "Check whether the question is already pending.", "Apply BAR procedure and appeal route.", "Use ruling only within its binding scope."], flags: ["Exact new Act sections and current rules should be verified."] }
+      ]
+    };
+
+    const state = {
+      authority: "cbdt",
+      type: "territorial",
+      scenario: "pe",
+      category: "All",
+      wizard: {
+        path: [],
+        answers: {}
+      }
+    };
+
+    const wizardSteps = {
+      period: {
+        question: "What is the income-period anchor?",
+        prompt: "The Act question is resolved first because old-year proceedings remain old-Act matters.",
+        options: [
+          { id: "old", label: "FY 2025-26 or earlier", hint: "Use ITA 1961 as governing law, with ITA 2025 shown for cross-reference." },
+          { id: "new", label: "Tax Year 2026-27 or later", hint: "Use ITA 2025 as governing law, with ITA 1961 shown for cross-reference." },
+          { id: "pending", label: "Pending old proceeding", hint: "Old assessment, reassessment, appeal, penalty, or recovery continues under ITA 1961." }
+        ],
+        next: "caseType"
+      },
+      caseType: {
+        question: "What kind of case is it?",
+        prompt: "Choose the functional silo before choosing the officer or forum.",
+        options: [
+          { id: "ordinary", label: "Ordinary return or scrutiny assessment", hint: "Territorial/PAN AO plus faceless assessment overlay." },
+          { id: "search", label: "Search or requisition case", hint: "Investigation authorization, Central Circle, and search assessment rules." },
+          { id: "intl", label: "International tax or transfer pricing", hint: "Source jurisdiction, TPO, and DRP routes." },
+          { id: "appeal", label: "Appeal or dispute forum", hint: "JCIT(A), CIT(A), ITAT, High Court, Supreme Court, DRP, BAR." },
+          { id: "recovery", label: "Recovery of demand", hint: "Tax Recovery Officer and asset-territory path." }
+        ],
+        next: answer => ({
+          ordinary: "ordinaryFaceless",
+          search: "result",
+          intl: "intlScenario",
+          appeal: "appealForum",
+          recovery: "result"
+        })[answer]
+      },
+      ordinaryFaceless: {
+        question: "Is the case within ordinary faceless routing?",
+        prompt: "Faceless assessment can displace the named AO for the assessment function.",
+        options: [
+          { id: "faceless", label: "Yes, ordinary faceless scrutiny", hint: "NFAC / assessment units handle assessment; PAN AO remains relevant for residual functions." },
+          { id: "named", label: "No, named jurisdictional officer", hint: "Use territorial, subject-matter, and pecuniary jurisdiction." },
+          { id: "carveout", label: "Likely carve-out", hint: "Search, central, international tax, or serious-fraud categories need notified carve-out verification." }
+        ],
+        next: "ordinaryIncome"
+      },
+      ordinaryIncome: {
+        question: "What does the returned-income band suggest?",
+        prompt: "This is only a study proxy because CBDT monetary limits move by instruction.",
+        options: [
+          { id: "low", label: "Below ITO threshold", hint: "Likely ITO ward if current CBDT instruction still supports it." },
+          { id: "high", label: "Above ITO threshold", hint: "Likely ACIT/DCIT circle if current instruction still supports it." },
+          { id: "unknown", label: "Unknown or threshold disputed", hint: "Resolve by jurisdiction order and current CBDT instruction." }
+        ],
+        next: "result"
+      },
+      intlScenario: {
+        question: "Which international-tax route is central?",
+        prompt: "International tax jurisdiction can combine domestic source rules, treaties, and TP machinery.",
+        options: [
+          { id: "source", label: "Source / PE / SEP issue", hint: "International Taxation AO applies s.9, treaty, PE, SEP, and attribution rules." },
+          { id: "tp", label: "Transfer pricing adjustment", hint: "AO reference to TPO and possible DRP route." },
+          { id: "drp", label: "Draft order / DRP", hint: "Eligible assessee route for international or TP cases." },
+          { id: "poem", label: "POEM residency", hint: "Foreign company's effective management is alleged to be in India." }
+        ],
+        next: "result"
+      },
+      appealForum: {
+        question: "Which forum are you testing?",
+        prompt: "The appellate ladder changes the jurisdiction test at each rung.",
+        options: [
+          { id: "first", label: "First appeal", hint: "JCIT(A) or CIT(A), often faceless through NFAC." },
+          { id: "itat", label: "ITAT", hint: "Territorial bench, member composition, and monetary limits." },
+          { id: "hc", label: "High Court", hint: "Substantial question of law and territorial forum." },
+          { id: "sc", label: "Supreme Court", hint: "Certified appeal or special leave route." },
+          { id: "bar", label: "BAR / advance ruling", hint: "Eligibility and pending-proceeding restrictions." },
+          { id: "settlement", label: "Settlement / Interim Board", hint: "Transitional and eligibility-sensitive forum." }
+        ],
+        next: "result"
+      }
+    };
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function refHTML(item) {
+      return `
+        <div class="ref-grid">
+          <div class="ref-box">
+            <div class="ref-label">ITA 2025</div>
+            <div class="ref-value">${escapeHTML(item.act2025 || "Verify before publishing")}</div>
+          </div>
+          <div class="ref-box">
+            <div class="ref-label">ITA 1961</div>
+            <div class="ref-value">${escapeHTML(item.act1961 || "Verify before publishing")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function flagsHTML(flags = []) {
+      if (!flags.length) return "";
+      return `
+        <div class="detail-block">
+          <h3>Verification flags</h3>
+          <div class="chips">${flags.map(flag => `<span class="chip verify">${escapeHTML(flag)}</span>`).join("")}</div>
+        </div>
+      `;
+    }
+
+    function setActiveButton(container, selector, id) {
+      container.querySelectorAll(selector).forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.id === id);
+      });
+    }
+
+    function renderPyramid() {
+      const root = document.getElementById("pyramid");
+      const tiers = [...new Set(refs.authorities.map(item => item.tier))].sort((a, b) => a - b);
+      root.innerHTML = tiers.map(tier => {
+        const nodes = refs.authorities.filter(item => item.tier === tier);
+        return `
+          <div class="tier" data-count="${nodes.length}">
+            ${nodes.map(item => `
+              <button class="node-btn${item.id === state.authority ? " active" : ""}" type="button" data-id="${item.id}">
+                <span class="node-title">${escapeHTML(item.title)}</span>
+                <span class="node-meta">${escapeHTML(item.meta)}</span>
+                <span class="chips">
+                  <span class="chip new">2025: ${escapeHTML(item.act2025)}</span>
+                  <span class="chip old">1961: ${escapeHTML(item.act1961)}</span>
+                </span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+      root.querySelectorAll(".node-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.authority = btn.dataset.id;
+          setActiveButton(root, ".node-btn", state.authority);
+          renderAuthorityDetail();
+        });
+      });
+      renderAuthorityDetail();
+    }
+
+    function renderAuthorityDetail() {
+      const item = refs.authorities.find(entry => entry.id === state.authority) || refs.authorities[0];
+      document.getElementById("authorityTitle").textContent = item.title;
+      document.getElementById("authorityStatus").textContent = item.status;
+      document.getElementById("authorityStatus").className = item.status.includes("verify") || item.status.includes("partly") ? "chip verify" : "chip new";
+      document.getElementById("authorityDetail").innerHTML = `
+        <div class="detail-block">
+          <p>${escapeHTML(item.role)}</p>
+          ${refHTML(item)}
+        </div>
+        <div class="detail-block">
+          <h3>Control relationship</h3>
+          <p>${escapeHTML(item.control)}</p>
+        </div>
+        <div class="detail-block">
+          <h3>Worked example</h3>
+          <p>${escapeHTML(item.example)}</p>
+        </div>
+        ${flagsHTML(item.notes)}
+      `;
+    }
+
+    function renderTypes() {
+      const grid = document.getElementById("typeGrid");
+      grid.innerHTML = refs.types.map(item => `
+        <button class="card-btn${item.id === state.type ? " active" : ""}" type="button" data-id="${item.id}">
+          <span class="card-kicker">${escapeHTML(item.category)}</span>
+          <span class="card-title">${escapeHTML(item.title)}</span>
+          <span class="small">${escapeHTML(item.summary)}</span>
+          <span class="chips">
+            <span class="chip new">2025</span>
+            <span class="chip old">1961</span>
+          </span>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.type = btn.dataset.id;
+          setActiveButton(grid, ".card-btn", state.type);
+          renderTypeDetail();
+        });
+      });
+      renderTypeDetail();
+    }
+
+    function renderTypeDetail() {
+      const item = refs.types.find(entry => entry.id === state.type) || refs.types[0];
+      document.getElementById("typeTitle").textContent = item.title;
+      document.getElementById("typeDetail").innerHTML = `
+        <div class="detail-block">
+          <p>${escapeHTML(item.plain)}</p>
+          ${refHTML(item)}
+        </div>
+        <div class="detail-block">
+          <h3>Worked example</h3>
+          <p>${escapeHTML(item.example)}</p>
+        </div>
+        ${flagsHTML(item.flags)}
+      `;
+    }
+
+    function governingActLabel() {
+      const period = state.wizard.answers.period;
+      if (period === "new") return { badge: "ITA 2025 governs", text: "Base governing law: ITA 2025. Keep ITA 1961 beside it for transition study." };
+      if (period === "pending") return { badge: "ITA 1961 saved proceeding", text: "Base governing law: ITA 1961 because this is a pending old-year matter, with ITA 2025 shown only as cross-reference." };
+      return { badge: "ITA 1961 governs", text: "Base governing law: ITA 1961 because the income period begins before 1 April 2026." };
+    }
+
+    function wizardResult() {
+      const answers = state.wizard.answers;
+      const act = governingActLabel();
+      const base = { title: "Resolved route", authority: "", act2025: "See route", act1961: "See route", text: "", steps: [], flags: [] };
+      if (!answers.caseType) {
+        return {
+          ...base,
+          title: "Start with the income period",
+          authority: "No route selected",
+          text: "Choose the income-period anchor, then the case type.",
+          steps: ["Old-year income and proceedings remain ITA 1961 matters.", "Tax Year 2026-27 income uses ITA 2025.", "Every result will continue to display both numbering systems."],
+          flags: ["This simulator is a study tool, not a substitute for current bare Act checking."]
+        };
+      }
+      if (answers.caseType === "ordinary") {
+        const faceless = answers.ordinaryFaceless;
+        const income = answers.ordinaryIncome;
+        let authority = "Jurisdictional AO plus faceless assessment units";
+        let text = "Ordinary scrutiny usually starts from the PAN-linked territorial AO, then may be routed through faceless assessment machinery.";
+        let act2025 = "ss.241, 242, 245, 532";
+        let act1961 = "ss.120, 124, 130, 144B";
+        const flags = ["Verify current CBDT pecuniary limits before naming ITO vs ACIT/DCIT."];
+        if (faceless === "faceless") text = "Assessment function is likely handled by NFAC / assessment units; PAN AO remains relevant for residual functions, recovery, and local records.";
+        if (faceless === "named") text = "A named AO route points back to territorial, subject-matter, and pecuniary jurisdiction orders.";
+        if (faceless === "carveout") {
+          authority = "Named jurisdictional or specialized officer";
+          text = "Likely carve-out: check whether the case is search, central, international tax, serious fraud, or another notified excluded class.";
+          flags.push("Faceless exclusions depend on current scheme notifications.");
+        }
+        if (income === "low") authority += " - likely ITO if current monetary limits support it";
+        if (income === "high") authority += " - likely ACIT/DCIT if current monetary limits support it";
+        if (income === "unknown") flags.push("Resolve returned-income band from current instruction and local jurisdiction order.");
+        return { title: "Ordinary assessment route", authority, act2025, act1961, text, steps: [act.text, "Check PAN-linked AO and jurisdiction order.", "Check faceless scheme applicability and carve-outs.", "Check current CBDT pecuniary instruction."], flags };
+      }
+      if (answers.caseType === "search") {
+        return { title: "Search / requisition route", authority: "Authorized investigation officer -> Central Circle / search AO", act2025: "ss.247, 248, 250; s.525 area for search assessment - verify details", act1961: "ss.132, 132A, 132B, 153A, 153B, 153C", text: "Search cases commonly move out of ordinary faceless routing into investigation and Central Circle assessment structures.", steps: [act.text, "Verify search or requisition authorization.", "Identify searched person and other-person links.", "Check transfer to Central Circle and limitation period."], flags: ["Search assessment mapping under ITA 2025 must be checked in the bare Act before publication.", "Faceless carve-outs should be checked against current notifications."] };
+      }
+      if (answers.caseType === "intl") {
+        const route = answers.intlScenario;
+        if (route === "tp") {
+          return { title: "Transfer-pricing route", authority: "AO -> approval layer -> TPO -> AO; DRP if eligible", act2025: "ss.161-173; s.166 for TPO reference - verify wording", act1961: "ss.92-92F; s.92CA; s.144C for DRP", text: "The AO keeps assessment jurisdiction, while the TPO decides the arm's length price question.", steps: [act.text, "Identify AE and international/specified domestic transaction.", "Obtain required approval for reference.", "TPO determines ALP.", "Eligible assessee can use draft-order and DRP route."], flags: ["Verify ITA 2025 s.166 wording and approval layer."] };
+        }
+        if (route === "drp") {
+          return { title: "DRP route", authority: "Dispute Resolution Panel", act2025: "s.275", act1961: "s.144C", text: "DRP jurisdiction applies to eligible assessees when a draft assessment order is issued, often in international tax or TP cases.", steps: [act.text, "Confirm eligible assessee status.", "Check draft order and objection deadline.", "DRP directions bind the AO's final order."], flags: ["Strict deadlines. Confirm current rule text."] };
+        }
+        if (route === "poem") {
+          return { title: "POEM route", authority: "Corporate / International Taxation AO", act2025: "Residency provisions - verify exact section", act1961: "s.6(3) and POEM guidance", text: "If effective management is in India, a foreign company may be treated as Indian resident and assessed on wider income.", steps: [act.text, "Identify place of key management and commercial decisions.", "Apply POEM guidance.", "Route to corporate/international tax charge."], flags: ["Verify new Act residency section and current CBDT POEM circulars."] };
+        }
+        return { title: "Source / PE / SEP route", authority: "International Taxation AO", act2025: "s.9 read with Schedule I; treaty override where applicable", act1961: "s.9; DTAA Article 5 for PE", text: "India's taxing jurisdiction may arise from domestic source rules, treaty PE, SEP, royalty/FTS, or business connection tests.", steps: [act.text, "Apply domestic source rule.", "Apply treaty if available.", "Route to International Taxation charge.", "Check TP if affiliate transactions exist."], flags: ["SEP thresholds and treaty articles must be verified for the specific year and treaty."] };
+      }
+      if (answers.caseType === "appeal") {
+        const forum = answers.appealForum;
+        const forumMap = {
+          first: { authority: "JCIT(A) or CIT(A)", act2025: "ss.356-360", act1961: "ss.246A, 249-251", text: "First appellate jurisdiction depends on order type and allocation between JCIT(A) and CIT(A), with faceless appeal routing common.", flags: ["Check forum allocation and current NFAC notifications."] },
+          itat: { authority: "Income Tax Appellate Tribunal", act2025: "ss.361-367", act1961: "ss.252-255", text: "ITAT hears appeals from first appellate orders and specified direct appeals. Bench allocation is territorial and monetary/member-composition rules must be verified.", flags: ["Verify single-member bench monetary limit and current ITAT practice."] },
+          hc: { authority: "High Court", act2025: "High Court appeal provisions - verify exact sections", act1961: "s.260A", text: "High Court appeal requires a substantial question of law and territorial forum analysis.", flags: ["Verify new Act section numbers and current Supreme Court case law on territorial High Court jurisdiction."] },
+          sc: { authority: "Supreme Court", act2025: "Supreme Court appeal provisions - verify exact sections", act1961: "s.261 plus special leave route", text: "Supreme Court jurisdiction is reached through statutory appeal where available or special leave.", flags: ["Verify appeal certificate requirements and procedural route."] },
+          bar: { authority: "Board for Advance Rulings", act2025: "BAR provisions - verify exact mapping", act1961: "Chapter XIX-B, ss.245N onward", text: "Advance ruling jurisdiction depends on applicant eligibility, pending-proceeding bars, and question type.", flags: ["Verify current BAR sections, rules, and appeal route."] },
+          settlement: { authority: "Interim Board / settlement framework", act2025: "Settlement provisions - verify exact mapping", act1961: "Chapter XIX-A as amended", text: "Settlement jurisdiction is transitional and eligibility-sensitive.", flags: ["Verify whether the settlement route is available for the exact case and year."] }
+        };
+        const found = forumMap[forum] || forumMap.first;
+        return { title: "Appeal / forum route", ...found, steps: [act.text, "Classify the order and forum.", "Check time limit and monetary/forum restrictions.", "Preserve parallel section references during transition."] };
+      }
+      if (answers.caseType === "recovery") {
+        return { title: "Recovery route", authority: "Tax Recovery Officer", act2025: "Recovery provisions - verify exact new section", act1961: "s.2(44), Second Schedule", text: "Recovery jurisdiction follows enforceable demand, recovery certificate routing, and the place of assets or defaulter connection.", steps: [act.text, "Confirm demand is recoverable and not stayed.", "Identify certificate and TRO.", "Trace assets and territorial reach.", "Apply Second Schedule-style procedure."], flags: ["Verify new Act recovery mapping and current stay/recovery instructions."] };
+      }
+      return base;
+    }
+
+    function renderWizard() {
+      const currentStepId = state.wizard.path[state.wizard.path.length - 1] || "period";
+      const step = wizardSteps[currentStepId];
+      const trail = document.getElementById("wizardTrail");
+      trail.innerHTML = Object.entries(state.wizard.answers).map(([key, value]) => `<span class="chip">${escapeHTML(labelForAnswer(key, value))}</span>`).join("");
+      document.getElementById("wizardQuestion").textContent = step ? step.question : "Resolved";
+      document.getElementById("wizardPrompt").textContent = step ? step.prompt : "Route complete.";
+      const options = document.getElementById("wizardOptions");
+      if (step && currentStepId !== "result") {
+        options.innerHTML = step.options.map(opt => `
+          <button class="option-btn" type="button" data-step="${currentStepId}" data-value="${opt.id}">
+            <span>${escapeHTML(opt.label)}</span>
+            <span>${escapeHTML(opt.hint)}</span>
+          </button>
+        `).join("");
+        options.querySelectorAll(".option-btn").forEach(btn => {
+          btn.addEventListener("click", () => chooseWizard(btn.dataset.step, btn.dataset.value));
+        });
+      } else {
+        options.innerHTML = "";
+      }
+      const result = wizardResult();
+      document.getElementById("wizardBadge").textContent = result.authority === "No route selected" ? "awaiting inputs" : governingActLabel().badge;
+      document.getElementById("wizardBadge").className = result.authority === "No route selected" ? "chip verify" : (state.wizard.answers.period === "new" ? "chip new" : "chip old");
+      document.getElementById("wizardResult").innerHTML = `
+        <div class="detail-block">
+          <h3>${escapeHTML(result.title)}</h3>
+          <p><strong>${escapeHTML(result.authority)}</strong></p>
+          <p>${escapeHTML(result.text)}</p>
+          ${refHTML(result)}
+        </div>
+        <div class="detail-block">
+          <h3>Route logic</h3>
+          <div class="flow">${result.steps.map(step => `<div class="flow-step">${escapeHTML(step)}</div>`).join("")}</div>
+        </div>
+        ${flagsHTML(result.flags)}
+      `;
+      document.getElementById("wizardBack").disabled = state.wizard.path.length <= 1;
+    }
+
+    function labelForAnswer(key, value) {
+      const lookup = {
+        period: { old: "FY 2025-26 or earlier", new: "Tax Year 2026-27 onward", pending: "pending old proceeding" },
+        caseType: { ordinary: "ordinary assessment", search: "search case", intl: "international / TP", appeal: "appeal / forum", recovery: "recovery" },
+        ordinaryFaceless: { faceless: "faceless", named: "named AO", carveout: "carve-out" },
+        ordinaryIncome: { low: "below threshold", high: "above threshold", unknown: "threshold unknown" },
+        intlScenario: { source: "source / PE / SEP", tp: "TPO reference", drp: "DRP", poem: "POEM" },
+        appealForum: { first: "first appeal", itat: "ITAT", hc: "High Court", sc: "Supreme Court", bar: "BAR", settlement: "settlement" }
+      };
+      return lookup[key] && lookup[key][value] ? lookup[key][value] : value;
+    }
+
+    function chooseWizard(stepId, value) {
+      const answerKey = {
+        period: "period",
+        caseType: "caseType",
+        ordinaryFaceless: "ordinaryFaceless",
+        ordinaryIncome: "ordinaryIncome",
+        intlScenario: "intlScenario",
+        appealForum: "appealForum"
+      }[stepId];
+      state.wizard.answers[answerKey] = value;
+      let next = wizardSteps[stepId].next;
+      if (typeof next === "function") next = next(value);
+      if (next === "result") {
+        state.wizard.path.push("result");
+      } else {
+        state.wizard.path.push(next);
+      }
+      renderWizard();
+    }
+
+    function resetWizard() {
+      state.wizard = { path: ["period"], answers: {} };
+      renderWizard();
+    }
+
+    function backWizard() {
+      if (state.wizard.path.length <= 1) return;
+      const removed = state.wizard.path.pop();
+      const answerByStep = {
+        caseType: "caseType",
+        ordinaryFaceless: "ordinaryFaceless",
+        ordinaryIncome: "ordinaryIncome",
+        intlScenario: "intlScenario",
+        appealForum: "appealForum",
+        result: null
+      };
+      const key = answerByStep[removed];
+      if (key) delete state.wizard.answers[key];
+      if (removed === "result") {
+        const prev = state.wizard.path[state.wizard.path.length - 1];
+        const prevKey = answerByStep[prev];
+        if (prevKey) delete state.wizard.answers[prevKey];
+      }
+      renderWizard();
+    }
+
+    function renderTransition() {
+      const start = document.getElementById("incomeStart").value;
+      const proceeding = document.getElementById("proceedingDate").value;
+      const posture = document.getElementById("posture").value;
+      const cutoff = "2026-04-01";
+      const oldIncome = start < cutoff;
+      const pendingOld = posture === "pending" || posture === "appeal";
+      const result = document.getElementById("transitionResult");
+      let title;
+      let text;
+      let cls;
+      if (oldIncome || pendingOld) {
+        title = "ITA 1961 governs this route";
+        text = "The income period begins before 1 April 2026 or the proceeding is tied to an old-year matter. The July 2026 return for FY 2025-26 remains an ITA 1961 matter.";
+        cls = "band warn";
+      } else {
+        title = "ITA 2025 governs this route";
+        text = "The income period starts on or after 1 April 2026, so the Tax Year 2026-27 framework applies. The old Act remains useful as a cross-reference.";
+        cls = "band";
+      }
+      result.className = cls;
+      result.innerHTML = `
+        <h3>${escapeHTML(title)}</h3>
+        <p>${escapeHTML(text)}</p>
+        <div class="chips">
+          <span class="chip new">ITA 2025 s.536 repeal and savings</span>
+          <span class="chip old">ITA 1961 saved for old tax years</span>
+          <span class="chip">Proceeding date checked: ${escapeHTML(proceeding || "not set")}</span>
+        </div>
+      `;
+    }
+
+    function renderScenarios() {
+      const grid = document.getElementById("scenarioGrid");
+      grid.innerHTML = refs.scenarios.map(item => `
+        <button class="scenario-btn${item.id === state.scenario ? " active" : ""}" type="button" data-id="${item.id}">
+          <span class="card-kicker">${escapeHTML(item.kicker)}</span>
+          <span class="card-title">${escapeHTML(item.title)}</span>
+          <span class="small">${escapeHTML(item.summary)}</span>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".scenario-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scenario = btn.dataset.id;
+          setActiveButton(grid, ".scenario-btn", state.scenario);
+          renderScenarioDetail();
+        });
+      });
+      renderScenarioDetail();
+    }
+
+    function renderScenarioDetail() {
+      const item = refs.scenarios.find(entry => entry.id === state.scenario) || refs.scenarios[0];
+      document.getElementById("scenarioTitle").textContent = item.title;
+      document.getElementById("scenarioDetail").innerHTML = `
+        <div class="detail-block">
+          <p>${escapeHTML(item.result)}</p>
+          ${refHTML(item)}
+        </div>
+        <div class="detail-block">
+          <h3>Scenario flow</h3>
+          <div class="flow">${item.flow.map(step => `<div class="flow-step">${escapeHTML(step)}</div>`).join("")}</div>
+        </div>
+        ${flagsHTML(item.flags)}
+      `;
+    }
+
+    function renderMapper() {
+      const filters = ["All", ...new Set(refs.map.map(row => row.cat))];
+      document.getElementById("categoryFilters").innerHTML = filters.map(cat => `
+        <button class="plain-btn${cat === state.category ? " primary-btn" : ""}" type="button" data-cat="${escapeHTML(cat)}">${escapeHTML(cat)}</button>
+      `).join("");
+      document.getElementById("categoryFilters").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderMapper();
+        });
+      });
+      const query = (document.getElementById("mapperSearch").value || "").trim().toLowerCase();
+      const rows = refs.map.filter(row => {
+        const catMatch = state.category === "All" || row.cat === state.category;
+        const searchText = [row.topic, row.cat, row.act2025, row.act1961, row.use, row.status].join(" ").toLowerCase();
+        return catMatch && (!query || searchText.includes(query));
+      });
+      document.getElementById("mapperBody").innerHTML = rows.length ? rows.map(row => `
+        <tr>
+          <td><strong>${escapeHTML(row.topic)}</strong><br><span class="small">${escapeHTML(row.cat)}</span></td>
+          <td>${escapeHTML(row.act2025)}</td>
+          <td>${escapeHTML(row.act1961)}</td>
+          <td>${escapeHTML(row.use)}</td>
+          <td><span class="chip ${row.status.toLowerCase().includes("verify") ? "verify" : "new"}">${escapeHTML(row.status)}</span></td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" class="empty">No matching sections.</td></tr>`;
+    }
+
+    function initTabs() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(item => item.classList.toggle("active", item === btn));
+          document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.toggle("active", panel.id === btn.dataset.tab));
+        });
+      });
+    }
+
+    function init() {
+      initTabs();
+      renderPyramid();
+      renderTypes();
+      resetWizard();
+      renderTransition();
+      renderScenarios();
+      renderMapper();
+      document.getElementById("wizardReset").addEventListener("click", resetWizard);
+      document.getElementById("wizardBack").addEventListener("click", backWizard);
+      ["incomeStart", "proceedingDate", "posture"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderTransition);
+        document.getElementById(id).addEventListener("change", renderTransition);
+      });
+      document.getElementById("mapperSearch").addEventListener("input", renderMapper);
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
